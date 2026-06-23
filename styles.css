@@ -107,3 +107,45 @@ model-viewer[ar-status="session-started"] > #ar-prompt {
 model-viewer > #ar-prompt > img {
   animation: circle 4s linear infinite;
 }
+/* Контейнер для кнопок управления */
+.controls-container {
+  position: absolute;
+  bottom: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  z-index: 10;
+}
+
+/* Общие стили для новых кнопок */
+.control-btn {
+  background-color: #ffffff;
+  font-family: 'Roboto Regular', 'Helvetica Neue', sans-serif;
+  font-size: 14px;
+  color: #202124;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 20px;
+  border: 1px solid #DADCE0;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+/* Эффект при наведении */
+.control-btn:hover {
+  background-color: #F8F9FA;
+  border-color: #BDC1C6;
+}
+
+/* Стиль для активного (включенного) состояния кнопки */
+.control-btn.active {
+  background-color: #4285f4;
+  color: #ffffff;
+  border-color: #4285f4;
+}
+
+.control-btn:focus {
+  outline: none;
+}
