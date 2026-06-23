@@ -1,45 +1,52 @@
-document.addEventListener('DOMContentLoaded', () => {
-  // Находим model-viewer по тегу, так скрипт сработает с любым ID
-  const viewer = document.querySelector('model-viewer');
+const modelViewer = document.querySelector('model-viewer');
 
-  if (!viewer) {
-    console.error("Ошибка: элемент model-viewer не найден на странице!");
-    return;
+// 1. Логика полосы загрузки (осталась без изменений)
+const onProgress = (event) => {
+  const progressBar = event.target.querySelector('.progress-bar');
+  const updatingBar = event.target.querySelector('.update-bar');
+  updatingBar.style.width = `${event.detail.totalProgress * 100}%`;
+  if (event.detail.totalProgress === 1) {
+    progressBar.classList.add('hide');
+    event.target.removeEventListener('progress', onProgress);
+  } else {
+    progressBar.classList.remove('hide');
   }
+};
+modelViewer.addEventListener('progress', onProgress);
 
-  let isHoveringModel = false;
 
-  // Отслеживаем движение мыши по экрану
-  viewer.addEventListener('pointermove', (event) => {
-    const rect = viewer.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
+// 2. Логика для кнопки "Авто 360"
+const autoRotateBtn = document.getElementById('auto-rotate-btn');
 
-    // Проверяем, есть ли под курсором 3D-геометрия
-    const hit = viewer.materialFromPoint(x, y);
+autoRotateBtn.addEventListener('click', () => {
+  // Проверяем, включено ли вращение прямо сейчас
+  if (modelViewer.hasAttribute('auto-rotate')) {
+    modelViewer.removeAttribute('auto-rotate');
+    autoRotateBtn.classList.remove('active');
+  } else {
+    modelViewer.setAttribute('auto-rotate', '');
+    autoRotateBtn.classList.add('active');
+  }
+});
 
-    if (hit) {
-      // Курсор над моделью -> Играем
-      if (!isHoveringModel) {
-        isHoveringModel = true;
-        viewer.play(); 
-      }
-    } else {
-      // Курсор над фоном -> Останавливаем
-      if (isHoveringModel) {
-        isHoveringModel = false;
-        viewer.pause();
-        viewer.currentTime = 0; // Возвращает анимацию в начало. Если не нужно — удали эту строку.
-      }
-    }
-  });
 
-  // Защита: если мышка ушла за пределы окна браузера
-  viewer.addEventListener('pointerleave', () => {
-    if (isHoveringModel) {
-      isHoveringModel = false;
-      viewer.pause();
-      viewer.currentTime = 0;
-    }
-  });
+// 3. Логика для кнопки "Анимация"
+const animationBtn = document.getElementById('animation-btn');
+
+animationBtn.addEventListener('click', () => {
+  // Проверяем, проигрывается ли встроенная анимация модели в данный момент
+  if (modelViewer.paused) {
+    modelViewer.play();
+    animationBtn.classList.add('active');
+  } else {
+    modelViewer.pause();
+    animationBtn.classList.remove('active');
+  }
+});
+
+// Синхронизируем начальное состояние кнопки "Анимация" при полной загрузке модели
+modelViewer.addEventListener('load', () => {
+  if (!modelViewer.paused) {
+    animationBtn.classList.add('active');
+  }
 });
